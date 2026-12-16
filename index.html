@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b1d">
+<title>JEE MISSION 150</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b1d;color:#f5f4ff;font-family:Arial,sans-serif}
+header{padding:20px;background:linear-gradient(120deg,#171438,#45227b);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:23px}
+header span{color:#d1a8ff}
+header small{color:#c5b9e8}
+nav{display:flex;gap:8px;padding:12px;overflow:auto;background:#111127}
+button{border:0;padding:11px 15px;border-radius:8px;font-weight:bold;cursor:pointer}
+nav button{background:#242342;color:white;white-space:nowrap}
+nav button.active{background:#8151d7}
+.page{display:none;padding:16px;max-width:1100px;margin:auto}
+.page.active{display:block}
+.card{background:#17172e;border:1px solid #303052;padding:18px;border-radius:15px;margin-bottom:15px}
+h2{font-size:21px;margin-top:0}
+h3{font-size:17px}
+.muted{color:#a8a5c5;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.stat{background:#242344;padding:16px;border-radius:12px}
+.stat strong{display:block;font-size:27px;color:#c59aff;margin-top:8px}
+.bar{height:10px;background:#30304c;border-radius:20px;overflow:hidden;margin:12px 0}
+.bar div{height:100%;background:linear-gradient(90deg,#8854ef,#43c9e4);width:0}
+.primary{background:#8151d7;color:white}
+.secondary{background:#292947;color:white}
+.success{background:#168b62;color:white}
+.warning{background:#b97822;color:white}
+.danger{background:#c44454;color:white}
+input,textarea{background:#101026;color:white;border:1px solid #414166;border-radius:8px;padding:12px;max-width:100%}
+input[type=file]{width:100%}
+input[type=checkbox]{accent-color:#a678ff;width:19px;height:19px}
+.subjects{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.subjects button{background:#292947;color:white}
+.subjects button.active{background:#8151d7}
+.chapter{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #30304c}
+.chapter:last-child{border:0}
+#exam{display:none;background:#eef1f5;color:#222;min-height:100vh}
+.examtop{background:#1559a5;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.examtop strong{font-size:17px}
+.examtop b{background:white;color:#1559a5;padding:9px;border-radius:5px}
+.examtabs{display:flex;gap:5px;background:#fff;padding:10px;border-bottom:1px solid #ddd}
+.examtabs button{background:#e6eaf1;color:#222}
+.examtabs button.active{background:#1559a5;color:white}
+.examgrid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;padding:12px}
+.examcard,.palettebox{background:white;border:1px solid #d5dae2;border-radius:6px;padding:16px}
+.qtitle{display:flex;justify-content:space-between;border-bottom:1px solid #ddd;padding-bottom:12px;font-weight:bold}
+#qtext{font-size:17px;line-height:1.6;margin:20px 0}
+.option{display:flex;gap:10px;border:1px solid #d4d9e1;border-radius:5px;padding:13px;margin:10px 0;cursor:pointer}
+.option input{margin-top:3px}
+.examactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.examactions button{font-size:12px}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:13px}
+.qnum{background:#e3e7ed;color:#222;padding:10px 3px}
+.qnum.answered{background:#249963;color:white}
+.qnum.review{background:#9160b5;color:white}
+.qnum.current{outline:3px solid #1559a5}
+.qnum.notanswered{background:#d94b4b;color:white}
+.legend{font-size:12px;line-height:2;color:#555}
+#examResult{font-weight:bold;color:#1559a5}
+@media(max-width:700px){
+.examgrid{grid-template-columns:1fr}
+.palettebox{order:-1}
+.palette{grid-template-columns:repeat(8,1fr)}
+.examactions button{flex:1}
+}
+</style>
+</head>
+<body>
+<header>
+<div><h1>⚡ JEE <span>MISSION 150</span></h1><small>YOUR DREAM. YOUR DISCIPLINE.</small></div>
+<div>PREMIUM STUDY SYSTEM</div>
+</header>
+<nav id="nav">
+<button class="active" onclick="openPage('home',this)">Dashboard</button>
+<button onclick="openPage('chapters',this)">Chapters</button>
+<button onclick="openPage('upload',this)">PDF to CBT</button>
+<button onclick="openPage('result',this)">Results</button>
+</nav>
+
+<section id="home" class="page active">
+<div class="card">
+<h2>Welcome back, Champion! 🚀</h2>
+<p class="muted">Small steps every day. Big results on exam day.</p>
+<div class="grid">
+<div class="stat">Completed Chapters<strong id="done">0</strong></div>
+<div class="stat">Total Chapters<strong id="total">0</strong></div>
+<div class="stat">Your Progress<strong id="percent">0%</strong></div>
+</div>
+<div class="bar"><div id="progress"></div></div>
+<p class="muted" id="progressText">0% completed</p>
+</div>
+<div class="card">
+<h3>🎯 Your Mission</h3>
+<div class="grid">
+<div class="stat">Target Score<strong>150+</strong></div>
+<div class="stat">Exam<strong>JEE 2027</strong></div>
+</div>
+</div>
+<div class="card">
+<h3>📝 Start a CBT Test</h3>
+<p class="muted">Upload your question PDF and practice in JEE exam style.</p>
+<button class="primary" onclick="go('upload')">Create Mock Test →</button>
+</div>
+</section>
+
+<section id="chapters" class="page">
+<div class="card">
+<h2>📚 Chapter Tracker</h2>
+<div class="subjects">
+<button class="active" onclick="showSubject('Physics',this)">Physics</button>
+<button onclick="showSubject('Chemistry',this)">Chemistry</button>
+<button onclick="showSubject('Maths',this)">Mathematics</button>
+</div>
+<div id="chapterList"></div>
+</div>
+</section>
+
+<section id="upload" class="page">
+<div class="card">
+<h2>📄 PDF to CBT Converter</h2>
+<p class="muted">Upload your JEE question PDF.</p>
+<input type="file" id="pdf" accept=".pdf">
+<p><button class="primary" onclick="extractPDF()">Extract Questions</button></p>
+<div id="status" class="muted">No PDF selected.</div>
+<div id="preview"></div>
+</div>
+<div class="card">
+<h3>Answer Key (Optional)</h3>
+<p class="muted">Enter answers in order. Example: B,A,C,D. For numerical answers, this first version needs manual checking.</p>
+<input id="key" placeholder="B,A,C,D" style="width:100%">
+<p class="muted">Test duration</p>
+<select id="duration">
+<option value="180">3 hours</option>
+<option value="120">2 hours</option>
+<option value="60">1 hour</option>
+<option value="30">30 minutes</option>
+</select>
+<br><br>
+<button class="success" onclick="startTest()">START CBT EXAM →</button>
+</div>
+<div class="card">
+<h3>PDF compatibility</h3>
+<p class="muted">Text-based PDFs work best. Scanned PDFs, diagrams and complex equations may need OCR or manual correction. Always check extracted questions before starting.</p>
+</div>
+</section>
+
+<section id="result" class="page">
+<div class="card">
+<h2>🏆 Test Performance</h2>
+<div id="examResult">No test completed yet.</div>
+</div>
+</section>
+
+<section id="exam">
+<div class="examtop">
+<strong>JEE MAIN – MOCK TEST</strong>
+<div>TIME LEFT: <b id="timer">03:00:00</b></div>
+</div>
+<div class="examtabs">
+<button class="active">PHYSICS</button>
+<button>CHEMISTRY</button>
+<button>MATHEMATICS</button>
+</div>
+<div class="examgrid">
+<div class="examcard">
+<div class="qtitle"><span id="qno">Question 1</span><span>Section: Practice</span></div>
+<div id="qtext"></div>
+<div id="opts"></div>
+<div class="examactions">
+<button class="success" onclick="saveNext()">SAVE & NEXT</button>
+<button class="secondary" onclick="clearChoice()">CLEAR</button>
+<button class="warning" onclick="mark()">MARK FOR REVIEW</button>
+</div>
+<div class="examactions">
+<button class="secondary" onclick="move(-1)">← PREVIOUS</button>
+<button class="primary" onclick="move(1)">NEXT →</button>
+<button class="danger" onclick="submitTest()">SUBMIT TEST</button>
+</div>
+</div>
+<aside class="palettebox">
+<h3>Question Palette</h3>
+<div class="legend">
+🟩 Answered<br>🟥 Not Answered<br>🟪 Marked for Review<br>⬜ Not Visited
+</div>
+<div id="palette" class="palette"></div>
+<br><button class="danger" style="width:100%" onclick="submitTest()">SUBMIT TEST</button>
+</aside>
+</div>
+</section>
+
+<script>
+const data={
+Physics:["Units and Measurements","Kinematics","Laws of Motion","Work, Energy and Power","Current Electricity","Electrostatics","Capacitance","Ray Optics","Wave Optics","Dual Nature","Atoms and Nuclei","Semiconductor","Thermodynamics","Magnetism","Gravitation","SHM and Waves"],
+Chemistry:["Mole Concept","Atomic Structure","Periodic Table","Chemical Bonding","Coordination Compounds","d- and f-Block","Chemical Kinetics","Solutions","Electrochemistry","Biomolecules","GOC","Hydrocarbons","Oxygen Compounds","Nitrogen Compounds","Equilibrium","p-Block"],
+Maths:["Matrices","Determinants","Vector Algebra","3D Geometry","Quadratic Equations","Sequence and Series","Binomial Theorem","Statistics","Probability","Straight Lines","Circle","Complex Numbers","Limits and Continuity","Integral Calculus","Differential Equations","Application of Derivatives"]
+};
+let checked=JSON.parse(localStorage.getItem("missionChapters")||"{}");
+let sub="Physics",questions=[],answers=[],states=[],pos=0,seconds=10800,clock=null,keys=[];
+
+function openPage(id,b){
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+document.getElementById("exam").style.display="none";
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
+if(b)b.classList.add("active");
+if(id==="home")updateDashboard();
+}
+function go(id){openPage(id,[...document.querySelectorAll("#nav button")].find(x=>x.textContent==="PDF to CBT"))}
+function showSubject(s,b){
+sub=s;document.querySelectorAll(".subjects button").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderChapters();
+}
+function renderChapters(){
+chapterList.innerHTML="";
+data[sub].forEach((name,i)=>{
+let label=document.createElement("label");label.className="chapter";
+let cb=document.createElement("input");cb.type="checkbox";cb.checked=!!checked[sub+i];
+cb.onchange=()=>{checked[sub+i]=cb.checked;localStorage.setItem("missionChapters",JSON.stringify(checked));updateDashboard()};
+let span=document.createElement("span");span.textContent=name;
+label.append(cb,span);chapterList.append(label);
+});
+}
+function updateDashboard(){
+let t=Object.values(data).reduce((a,b)=>a+b.length,0),d=Object.values(checked).filter(Boolean).length,p=Math.round(d/t*100);
+done.textContent=d;total.textContent=t;percent.textContent=p+"%";progress.style.width=p+"%";progressText.textContent=p+"% completed";
+}
+async function extractPDF(){
+let file=pdf.files[0];if(!file){alert("Select a PDF first.");return}
+status.textContent="Reading PDF...";
+try{
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+let doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+let all="";
+for(let n=1;n<=doc.numPages;n++){
+let page=await doc.getPage(n),content=await page.getTextContent();
+all+=content.items.map(x=>x.str).join(" ")+"\n";
+}
+questions=parseQuestions(all);
+answers=questions.map(()=>-1);states=questions.map(()=>"notanswered");
+status.textContent=questions.length+" possible questions extracted. Check preview.";
+preview.innerHTML=questions.slice(0,5).map((q,i)=>"<p>"+(i+1)+". "+esc(q.text)+"</p>").join("");
+if(!questions.length)status.textContent="No clear question pattern found. This PDF may need manual formatting.";
+}catch(e){status.textContent="PDF could not be read. Try another text-based PDF."}
+}
+function parseQuestions(text){
+let chunks=text.split(/(?:Question\s*)?\b\d{1,3}\s*[.)]\s+/),out=[];
+for(let c of chunks.slice(1)){
+let p=c.split(/\s+(?:\([A-D]\)|[A-D][.)])\s*/);
+if(p.length>=3)out.push({text:p[0].trim(),options:p.slice(1,5).map(x=>x.trim())});
+}
+return out;
+}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function startTest(){
+if(!questions.length){alert("Upload a PDF and extract questions first.");return}
+keys=key.value.toUpperCase().split(",").map(x=>x.trim());
+pos=0;seconds=Number(duration.value)*60;
+states=questions.map(()=>"notanswered");
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+nav.style.display="none";exam.style.display="block";
+draw();clearInterval(clock);clock=setInterval(tick,1000);
+}
+function tick(){
+seconds--;let h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
+timer.textContent=[h,m,s].map(x=>String(x).padStart(2,"0")).join(":");
+if(seconds<=0){clearInterval(clock);finish(false)}
+}
+function draw(){
+let q=questions[pos];qno.textContent="Question "+(pos+1)+" of "+questions.length;qtext.textContent=q.text;opts.innerHTML="";
+q.options.forEach((v,i)=>{
+let l=document.createElement("label");l.className="option";
+let r=document.createElement("input");r.type="radio";r.name="answer";r.checked=answers[pos]===i;
+r.onchange=()=>{answers[pos]=i;states[pos]="answered";drawPalette()};
+let s=document.createElement("span");s.textContent=String.fromCharCode(65+i)+". "+v;
+l.append(r,s);opts.append(l);
+});
+drawPalette();
+}
+function drawPalette(){
+palette.innerHTML="";
+questions.forEach((q,i)=>{
+let b=document.createElement("button");b.textContent=i+1;b.className="qnum "+states[i]+(i===pos?" current":"");
+b.onclick=()=>{pos=i;draw()};palette.append(b);
+});
+}
+function move(n){pos=Math.max(0,Math.min(questions.length-1,pos+n));draw()}
+function saveNext(){if(answers[pos]>=0)states[pos]="answered";move(1)}
+function clearChoice(){answers[pos]=-1;states[pos]="notanswered";draw()}
+function mark(){states[pos]="review";move(1)}
+function submitTest(){if(confirm("Are you sure you want to submit?"))finish(true)}
+function finish(confirmSubmit){
+clearInterval(clock);
+let correct=0,wrong=0,attempted=0,hasKey=keys.some(x=>["A","B","C","D"].includes(x));
+questions.forEach((q,i)=>{
+if(answers[i]>=0){attempted++;if(hasKey&&keys[i]&&answers[i]==="ABCD".indexOf(keys[i]))correct++;else if(hasKey&&keys[i])wrong++}
+});
+let score=hasKey?correct*4-wrong: "Not available (no answer key)";
+let result={total:questions.length,attempted,correct,wrong,score};
+localStorage.setItem("missionResult",JSON.stringify(result));
+exam.style.display="none";nav.style.display="flex";
+openPage("result",[...document.querySelectorAll("#nav button")][3]);
+examResult.innerHTML="Total questions: "+result.total+"<br>Attempted: "+attempted+"<br>Correct: "+correct+"<br>Incorrect: "+wrong+"<br><br>Score: "+score;
+}
+renderChapters();updateDashboard();
+let previous=localStorage.getItem("missionResult");
+if(previous){let r=JSON.parse(previous);examResult.innerHTML="Previous test<br>Total: "+r.total+"<br>Attempted: "+r.attempted+"<br>Correct: "+r.correct+"<br>Incorrect: "+r.wrong+"<br>Score: "+r.score}
+</script>
+</body>
+</html>
